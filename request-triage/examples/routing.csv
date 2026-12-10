@@ -1,0 +1,7 @@
+category,owner,examples,sla_hours
+billing,Finance Ops,"invoice, refund, failed payment, plan change",24
+technical,Support Engineering,"error message, bug, integration not working, SSO",8
+account_access,Support,"locked out, password reset, add or remove user",4
+sales,Account Executive,"pricing, upgrade, new seats, quote",24
+content_request,Customer Success,"new course, content update, training",48
+fallback,Support Lead,"anything that fits no category",8
