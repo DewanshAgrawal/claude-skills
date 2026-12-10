@@ -1,0 +1,136 @@
+{
+ "_about": "Leadership view: 3-4 headline KPIs, one trend, one breakdown, one ranking. Read monthly.",
+ "title": "Business overview",
+ "subtitle": "December vs November",
+ "sample_data": true,
+ "data": {
+  "revenue_trend": [
+   {
+    "period": "Jul",
+    "revenue": 4.1,
+    "target": 4.2
+   },
+   {
+    "period": "Aug",
+    "revenue": 4.3,
+    "target": 4.3
+   },
+   {
+    "period": "Sep",
+    "revenue": 4.2,
+    "target": 4.4
+   },
+   {
+    "period": "Oct",
+    "revenue": 4.6,
+    "target": 4.5
+   },
+   {
+    "period": "Nov",
+    "revenue": 4.8,
+    "target": 4.6
+   },
+   {
+    "period": "Dec",
+    "revenue": 5.1,
+    "target": 4.8
+   }
+  ],
+  "by_segment": [
+   {
+    "name": "Enterprise",
+    "value": 2.4
+   },
+   {
+    "name": "Mid-market",
+    "value": 1.6
+   },
+   {
+    "name": "SMB",
+    "value": 1.1
+   }
+  ],
+  "goals": [
+   {
+    "name": "New customers",
+    "value": 42,
+    "target": 50
+   },
+   {
+    "name": "Net retention %",
+    "value": 108,
+    "target": 105
+   },
+   {
+    "name": "Launches shipped",
+    "value": 3,
+    "target": 3
+   }
+  ]
+ },
+ "kpis": [
+  {
+   "label": "Revenue (AED m)",
+   "value": 5.1,
+   "previous": 4.8,
+   "target": 4.8,
+   "definition": "Recognised revenue in the month",
+   "trend": [
+    4.1,
+    4.3,
+    4.2,
+    4.6,
+    4.8,
+    5.1
+   ]
+  },
+  {
+   "label": "Gross margin",
+   "value": 0.62,
+   "previous": 0.6,
+   "kind": "percent",
+   "definition": "(Revenue - cost of sales) / revenue"
+  },
+  {
+   "label": "Churn",
+   "value": 0.018,
+   "previous": 0.021,
+   "kind": "percent",
+   "higherIsBetter": false,
+   "definition": "Customers lost / customers at start of month"
+  }
+ ],
+ "sections": [
+  {
+   "component": "TrendChart",
+   "props": {
+    "title": "Revenue vs target (AED m)",
+    "data": "@revenue_trend",
+    "series": [
+     {
+      "key": "revenue",
+      "label": "Revenue"
+     },
+     {
+      "key": "target",
+      "label": "Target"
+     }
+    ]
+   }
+  },
+  {
+   "component": "BarChart",
+   "props": {
+    "title": "Revenue by segment (AED m)",
+    "data": "@by_segment"
+   }
+  },
+  {
+   "component": "BulletList",
+   "props": {
+    "title": "Quarter goals",
+    "data": "@goals"
+   }
+  }
+ ]
+}

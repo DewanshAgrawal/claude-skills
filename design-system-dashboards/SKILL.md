@@ -1,51 +1,53 @@
 ---
 name: design-system-dashboards
-description: Build a dashboard in the company's own design language from a list of KPIs. Asks short questions to pin down purpose, audience and data source, then assembles pre-made, on-brand components into a React dashboard or a Power BI theme. Use when someone asks for a dashboard, KPI view or report page.
+description: Builds a dashboard in the company's own design language from a list of KPIs. Asks one round of questions (purpose, audience, KPI definitions, data source), picks a base layout, writes a short JSON spec and runs a script that assembles pre-made on-brand components into a React dashboard, or a Power BI theme. Use when someone asks for a dashboard, KPI view or report page.
 ---
 
 # Design-system dashboards
 
-Every dashboard should look like it came from the same company: same colours, fonts, spacing and chart styles. This skill keeps the design decisions in one place (`brand/tokens.json`) and builds every dashboard from the same pre-made components, so the only new work each time is choosing the right KPIs and charts.
+Every dashboard should look like it came from the same company. Design decisions live in one file (`brand/tokens.json`), charts are pre-made (`components/`), and four base layouts cover most requests (`layouts/`). You write only a small JSON spec; `scripts/build_dashboard.py` does the rest. Do not write chart code by hand and do not read `components/index.jsx`: `components/CATALOG.md` has everything you need.
 
-## 1. Brief: ask only what is missing
-Read the request first. Then ask, in **one** message, only the questions it does not already answer:
-
+## 1. Brief: ask once
+Read the request, then ask in **one** numbered message only what it does not answer:
 1. **Purpose:** what decision will this dashboard help someone make?
-2. **Audience:** who reads it, and how often (live, daily, monthly board pack)?
-3. **KPIs:** for each one, its exact definition (numerator, denominator, filters) and the target or threshold, if any.
-4. **Data source:** where each KPI comes from (SQL table, CSV, API, MCP server). If none is given, ask. Never invent numbers; use clearly labelled sample data only if the user asks for a mock-up.
-5. **Time:** period shown, comparison (vs last period, vs target) and granularity (day, week, month).
-6. **Output:** React (default), a static HTML page, or a Power BI theme.
+2. **Audience and rhythm:** who reads it, and how often (live, daily, monthly)?
+3. **KPIs:** for each, the exact definition (numerator, denominator, filters) and any target. Ask whether higher is better when it is not obvious (cost, churn, wait time).
+4. **Data source:** SQL database or MCP server, CSV or Excel file, pasted numbers, or "sample data for a mock-up".
+5. **Time:** period shown, comparison (previous period, target, same period last year), granularity.
+6. **Output:** React (default; runs as a Claude artifact) or a Power BI theme plus page plan.
 
-If the user says "just build it", go with sensible defaults and list them at the top of your reply.
+If the user says "just build it", use the defaults (closest layout, previous-period comparison, monthly, React) and list them at the top of the reply. Never invent numbers: with no data source, the dashboard uses sample data and says so in its title (`"sample_data": true`).
 
-## 2. Load the design system
-Read `brand/tokens.json`. If the company has its own, the user replaces this file once; never hard-code a colour or font in a dashboard. Use:
-- `color.primary` for the main series, `color.chart` (in order) for extra series
-- `color.positive` / `color.negative` only for good and bad changes, never decoratively
-- `font`, `radius` and `spacing` exactly as given
+## 2. Pick a base layout
+Read the `_about` line of each file in `layouts/` (not the whole file) and start from the closest:
 
-## 3. Choose a component for each KPI
-Use the components in `components/`, matched to the question each KPI answers:
-
-| The KPI answers... | Component |
+| Layout | For |
 |---|---|
-| "What is the number now, and is it on track?" | `KpiTile` (value, change vs comparison, target) |
-| "How has it moved over time?" | `TrendChart` (line) |
-| "Which category is biggest?" | `BarChart` (horizontal when labels are long) |
-| "How has the ranking changed over time?" | `RankChart` (ribbon/bump chart) |
-| "What is the share of the whole?" | `ShareBar` (stacked bar; avoid pie charts with more than 4 slices) |
-| "Which rows need action?" | `DataTable` with threshold highlighting |
+| `executive-overview` | Leadership, monthly: headline KPIs, one trend, one breakdown, goals |
+| `operations-monitor` | Daily ops: health KPIs, volume vs rate, when load happens, rows needing action |
+| `funnel-conversion` | Pipeline or journey: drop-off by stage, conversion over time, outcome by source |
+| `category-deep-dive` | Analyst view of one dimension: share, ranking over time, two measures compared |
 
-Lay them out with `DashboardShell`: KPI tiles across the top (at most 4 to 6), the single most important chart next, details and tables last.
+Copy it to the working folder as `spec.json`, then change only what the brief needs: title, KPIs, sections, data. Use `components/CATALOG.md` to swap or add a section; it lists every component, its props and its data row shape.
+
+## 3. Get the data into the spec
+- **SQL or MCP:** aggregate in the query to exactly the row shape the catalog asks for (for example `{period, revenue, target}`). Use the `sql-analyst` skill if it is installed.
+- **CSV or Excel:** aggregate with pandas to the same shape.
+- **Pasted numbers:** put them in as given; ask about any that are ambiguous.
+- Keep each dataset under 1,000 rows (the script refuses more). Large data goes in a separate JSON file and `"data": "data.json"`.
+- Percentages are fractions (0.12) with `"kind": "percent"`.
+- Every KPI gets a `definition`; the tile shows it as a footnote.
 
 ## 4. Build
-- **React:** import from `components/index.jsx`, pass `tokens` once to `DashboardShell`, and wire each component to the data source from step 1. Keep data loading in one function so it is easy to swap the source.
-- **Power BI:** run `python powerbi/theme_from_tokens.py brand/tokens.json` to produce `theme.json`, import it in Power BI (View > Themes > Browse for themes), and give the user a page layout that matches step 3.
+- **React:** `python scripts/build_dashboard.py spec.json --out Dashboard.jsx` (the script path is relative to this skill's folder). It checks the spec first and stops with a plain message naming the section, row and key at fault: fix the spec and run it again. The output is one self-contained file that needs only `react` and `recharts`. Show it as a React artifact, or add it to the user's app.
+- **Power BI:** `python powerbi/theme_from_tokens.py brand/tokens.json` writes `theme.json` (import via View > Themes > Browse for themes). Then give a page plan: one line per visual, in the order of the chosen layout, with the Power BI visual matching each catalog component and its measure written as DAX.
+- **Company brand:** if the user has brand colours or fonts, write them into a copy of `brand/tokens.json` once, set `"tokens": "<path>"` in the spec, and reuse that file for every later dashboard.
 
 ## 5. Check before handing over
-- Every KPI shows its definition (tooltip or footnote) and its data source.
-- Numbers are formatted consistently (thousands separators, currency, %, decimals).
-- Colour is never the only signal: changes also show an arrow or sign.
-- Nothing is hard-coded that should come from `tokens.json`.
-- State which numbers are real and which are sample data.
+- The build printed no warnings, or each warning is fixed or explained.
+- Each KPI has a definition and the data source is named in the subtitle or a footnote.
+- `higherIsBetter` is right for every KPI (a fall in churn is good news).
+- Colour is never the only signal: changes show ▲ or ▼, flags show ⚠.
+- Real numbers and sample numbers are clearly labelled.
+
+Hand over the dashboard and `spec.json`. To change the dashboard later, edit the spec and run the script again; never edit `Dashboard.jsx` by hand.

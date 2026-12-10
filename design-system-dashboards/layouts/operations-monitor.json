@@ -1,0 +1,240 @@
+{
+ "_about": "Daily operational view: live health KPIs, volume vs rate, when load happens, and the rows that need action.",
+ "title": "Support operations",
+ "subtitle": "Last 7 days",
+ "sample_data": true,
+ "data": {
+  "volume_rate": [
+   {
+    "period": "Mon",
+    "tickets": 320,
+    "sla_met": 0.93
+   },
+   {
+    "period": "Tue",
+    "tickets": 295,
+    "sla_met": 0.95
+   },
+   {
+    "period": "Wed",
+    "tickets": 340,
+    "sla_met": 0.9
+   },
+   {
+    "period": "Thu",
+    "tickets": 310,
+    "sla_met": 0.94
+   },
+   {
+    "period": "Fri",
+    "tickets": 280,
+    "sla_met": 0.96
+   },
+   {
+    "period": "Sat",
+    "tickets": 120,
+    "sla_met": 0.98
+   },
+   {
+    "period": "Sun",
+    "tickets": 90,
+    "sla_met": 0.99
+   }
+  ],
+  "load": [
+   {
+    "row": "Mon",
+    "col": "8",
+    "value": 20
+   },
+   {
+    "row": "Mon",
+    "col": "10",
+    "value": 45
+   },
+   {
+    "row": "Mon",
+    "col": "12",
+    "value": 60
+   },
+   {
+    "row": "Mon",
+    "col": "14",
+    "value": 55
+   },
+   {
+    "row": "Mon",
+    "col": "16",
+    "value": 40
+   },
+   {
+    "row": "Mon",
+    "col": "18",
+    "value": 15
+   },
+   {
+    "row": "Tue",
+    "col": "8",
+    "value": 20
+   },
+   {
+    "row": "Tue",
+    "col": "10",
+    "value": 45
+   },
+   {
+    "row": "Tue",
+    "col": "12",
+    "value": 60
+   },
+   {
+    "row": "Tue",
+    "col": "14",
+    "value": 55
+   },
+   {
+    "row": "Tue",
+    "col": "16",
+    "value": 40
+   },
+   {
+    "row": "Tue",
+    "col": "18",
+    "value": 15
+   },
+   {
+    "row": "Wed",
+    "col": "8",
+    "value": 20
+   },
+   {
+    "row": "Wed",
+    "col": "10",
+    "value": 45
+   },
+   {
+    "row": "Wed",
+    "col": "12",
+    "value": 60
+   },
+   {
+    "row": "Wed",
+    "col": "14",
+    "value": 55
+   },
+   {
+    "row": "Wed",
+    "col": "16",
+    "value": 40
+   },
+   {
+    "row": "Wed",
+    "col": "18",
+    "value": 15
+   }
+  ],
+  "queues": [
+   {
+    "queue": "Billing",
+    "open": 42,
+    "sla": 0.91
+   },
+   {
+    "queue": "Technical",
+    "open": 77,
+    "sla": 0.84
+   },
+   {
+    "queue": "Access",
+    "open": 12,
+    "sla": 0.98
+   }
+  ]
+ },
+ "kpis": [
+  {
+   "label": "Open tickets",
+   "value": 131,
+   "previous": 150,
+   "higherIsBetter": false,
+   "definition": "Tickets not yet resolved"
+  },
+  {
+   "label": "SLA met",
+   "value": 0.94,
+   "previous": 0.92,
+   "target": 0.95,
+   "kind": "percent",
+   "definition": "Tickets answered within SLA / all tickets"
+  },
+  {
+   "label": "First reply (hours)",
+   "value": 2.4,
+   "previous": 3.1,
+   "higherIsBetter": false,
+   "definition": "Median time to first human reply"
+  }
+ ],
+ "sections": [
+  {
+   "component": "ComboChart",
+   "props": {
+    "title": "Volume and SLA",
+    "data": "@volume_rate",
+    "bar": {
+     "key": "tickets",
+     "label": "Tickets"
+    },
+    "line": {
+     "key": "sla_met",
+     "label": "SLA met"
+    }
+   }
+  },
+  {
+   "component": "Heatmap",
+   "props": {
+    "title": "When tickets arrive (hour of day)",
+    "data": "@load",
+    "rows": [
+     "Mon",
+     "Tue",
+     "Wed"
+    ],
+    "cols": [
+     "8",
+     "10",
+     "12",
+     "14",
+     "16",
+     "18"
+    ]
+   }
+  },
+  {
+   "component": "DataTable",
+   "props": {
+    "title": "Queues",
+    "rows": "@queues",
+    "columns": [
+     {
+      "key": "queue",
+      "label": "Queue"
+     },
+     {
+      "key": "open",
+      "label": "Open",
+      "kind": "number"
+     },
+     {
+      "key": "sla",
+      "label": "SLA met",
+      "kind": "percent",
+      "threshold": 0.9
+     }
+    ],
+    "footnote": "Flagged: SLA below 90%"
+   }
+  }
+ ]
+}

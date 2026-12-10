@@ -1,0 +1,130 @@
+{
+ "_about": "Pipeline or journey view: where people drop off, and how conversion moves over time.",
+ "title": "Sales funnel",
+ "subtitle": "Q4",
+ "sample_data": true,
+ "data": {
+  "funnel": [
+   {
+    "name": "Leads",
+    "value": 4200
+   },
+   {
+    "name": "Qualified",
+    "value": 1300
+   },
+   {
+    "name": "Demo",
+    "value": 610
+   },
+   {
+    "name": "Proposal",
+    "value": 240
+   },
+   {
+    "name": "Won",
+    "value": 96
+   }
+  ],
+  "conv_trend": [
+   {
+    "period": "Jul",
+    "lead_to_won": 0.019
+   },
+   {
+    "period": "Aug",
+    "lead_to_won": 0.021
+   },
+   {
+    "period": "Sep",
+    "lead_to_won": 0.02
+   },
+   {
+    "period": "Oct",
+    "lead_to_won": 0.022
+   },
+   {
+    "period": "Nov",
+    "lead_to_won": 0.023
+   },
+   {
+    "period": "Dec",
+    "lead_to_won": 0.023
+   }
+  ],
+  "by_source": [
+   {
+    "name": "Inbound",
+    "won": 48,
+    "lost": 70
+   },
+   {
+    "name": "Outbound",
+    "won": 21,
+    "lost": 64
+   },
+   {
+    "name": "Partner",
+    "won": 27,
+    "lost": 30
+   }
+  ]
+ },
+ "kpis": [
+  {
+   "label": "Win rate",
+   "value": 0.4,
+   "previous": 0.36,
+   "kind": "percent",
+   "definition": "Won / (won + lost) proposals"
+  },
+  {
+   "label": "Pipeline (AED)",
+   "value": 3800000,
+   "previous": 3500000,
+   "kind": "currency",
+   "definition": "Open opportunity value"
+  }
+ ],
+ "sections": [
+  {
+   "component": "Funnel",
+   "props": {
+    "title": "Lead to won",
+    "data": "@funnel"
+   }
+  },
+  {
+   "component": "TrendChart",
+   "props": {
+    "title": "Lead-to-won conversion",
+    "data": "@conv_trend",
+    "series": [
+     {
+      "key": "lead_to_won",
+      "label": "Lead to won"
+     }
+    ],
+    "kind": "percent",
+    "area": true
+   }
+  },
+  {
+   "component": "StackedBar",
+   "props": {
+    "title": "Outcomes by source",
+    "data": "@by_source",
+    "series": [
+     {
+      "key": "won",
+      "label": "Won"
+     },
+     {
+      "key": "lost",
+      "label": "Lost"
+     }
+    ]
+   }
+  }
+ ]
+}
